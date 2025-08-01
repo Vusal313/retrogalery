@@ -1,39 +1,131 @@
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-import Lightbox from "./Lightbox";
+import React, { useRef, useState, useEffect } from "react";
+import HTMLFlipBook from "react-pageflip";
 import imgList from "../assets/galleryData";
 
 export default function Gallery() {
-  const [selectedImg, setSelectedImg] = useState(null);
+  const book = useRef(null);
+  const [page, setPage] = useState(0);
+
+  const onPage = (e) => {
+    setPage(e.data);
+  };
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (!book.current) return;
+      if (e.key === "ArrowRight") book.current.pageFlip().flipNext();
+      else if (e.key === "ArrowLeft") book.current.pageFlip().flipPrev();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  const next = () => {
+    if (book.current) book.current.pageFlip().flipNext();
+  };
+
+  const prev = () => {
+    if (book.current) book.current.pageFlip().flipPrev();
+  };
 
   return (
-    <div className="p-6 bg-gradient-to-tr from-yellow-50 via-white to-gray-100 min-h-screen">
-      <h1 className="text-5xl font-['VT323'] text-center text-[#5e412f]">
-        Retro Qalereya
-      </h1>
+    <div
+      style={{
+        width: "100%",
+        maxWidth: "340px",
+        margin: "50px auto",
+        boxShadow: "0 0 30px rgba(0,0,0,0.2)",
+        borderRadius: "20px",
+        overflow: "hidden",
+      }}
+    >
+      <HTMLFlipBook
+        width={340}
+        height={480}
+        showCover={true}
+        mobileScrollSupport={true}
+        style={{ borderRadius: "20px" }}
+      >
+        {/* Başlanğıc səhifəsi */}
+        <div
+          style={{
+            background: "linear-gradient(#fff8e7, #f9d5d5)",
+            fontFamily: "'Dancing Script', cursive",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+            color: "#6e2c00",
+            padding: "30px",
+          }}
+        >
+          <h1 style={{ fontSize: "32px", marginBottom: "10px" }}>
+            Sevgi Albomumuz
+          </h1>
+          <p style={{ fontSize: "18px", textAlign: "center" }}>
+            Bu səhifələrdə bizim ən dəyərli anlarımız yaşayır...
+          </p>
+        </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {imgList.map((img, idx) => (
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            className="relative rounded-xl overflow-hidden border-4 border-[#d1a37f] bg-[#fff8e7] shadow-[4px_4px_0px_#c89d7c] hover:shadow-[6px_6px_0px_#aa7e5b] transition-all duration-300 cursor-pointer"
-            key={idx}
-            onClick={() => setSelectedImg(img)}
+        {/* Şəkilli səhifələr */}
+        {imgList.map(({ src, title, description }, index) => (
+          <div
+            key={index}
+            style={{
+              background: "#fffaf0",
+              border: "4px solid #d1a37f",
+              borderRadius: "12px",
+              padding: "20px",
+              fontFamily: "'Playfair Display', serif",
+              color: "#4a2c2a",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
             <img
-              src={img.src}
-              alt={img.title}
-              className="w-full h-60 object-cover"
+              src={src}
+              alt={title}
+              style={{
+                width: "80%",
+                height: "60%",
+                objectFit: "cover",
+                borderRadius: "10px",
+                marginBottom: "15px",
+                boxShadow: "0 4px 8px rgba(0,0,0,0.1)",
+              }}
+              draggable={false}
             />
-            <div className="absolute bottom-0 left-0 bg-[#5e412f] text-[#fff8e7] text-sm font-bold px-2 py-1">
-              {img.title}
-            </div>
-          </motion.div>
+            <h2 style={{ fontSize: "20px", marginBottom: "10px" }}>{title}</h2>
+            <p style={{ fontSize: "14px", textAlign: "center" }}>
+              {description}
+            </p>
+          </div>
         ))}
-      </div>
-      {selectedImg && (
-        <Lightbox image={selectedImg} onClose={() => setSelectedImg(null)} />
-      )}
+
+        {/* Son səhifə */}
+        <div
+          style={{
+            background: "linear-gradient(#f9d5d5, #fff8e7)",
+            fontFamily: "'Dancing Script', cursive",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+            color: "#6e2c00",
+            padding: "30px",
+          }}
+        >
+          <h1 style={{ fontSize: "28px", marginBottom: "10px" }}>
+            Son deyil...
+          </h1>
+          <p style={{ fontSize: "18px", textAlign: "center" }}>
+            Bu albom yalnız başlanğıcdır. Səninlə hələ saysız gözəl anılar
+            yazacağıq 💞
+          </p>
+        </div>
+      </HTMLFlipBook>
     </div>
   );
 }
